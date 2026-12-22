@@ -29,6 +29,8 @@ function fetch_electron {
   rm -rf "${DEST_DIR}/electron"
   mkdir -p "${DEST_DIR}/electron"
   unzip -q "${TMP_DIR}/electron.zip" -d "${DEST_DIR}/electron"
+  # Games only show their own text, so only keep the English translations of Electron's own UI
+  find "${DEST_DIR}/electron/locales" -name '*.pak' ! -name 'en-US.pak' -delete
 }
 
 function fetch_greenworks {
