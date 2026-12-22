@@ -131,6 +131,14 @@ fn _compat_data_path() -> Option<String> {
         .map(|p| p.to_str().unwrap().to_string())
 }
 
+/// Check if the path is an ASAR file, or an unpacked Electron app
+///
+/// Some games ship an `app.asar.unpacked` folder that only contains native modules,
+/// so make sure there's actually an app in there
+fn is_electron_app(path: &Path) -> bool {
+    path.is_file() || path.join("package.json").is_file()
+}
+
 /// Get ASAR path
 ///
 /// Accepts a game root directory, usually from `get_game_path()`
@@ -183,7 +191,7 @@ pub fn get_asar_path(game_exec_path: &Path) -> Option<PathBuf> {
     for path in ASAR_PATHS.iter() {
         let asar_path = game_path.join(path);
         tracing::trace!("Checking path: {:?}", asar_path);
-        if asar_path.exists() {
+        if is_electron_app(&asar_path) {
             if asar_path.is_dir() {
                 tracing::info!("Found unpacked ASAR at {:?}", asar_path);
             } else {
