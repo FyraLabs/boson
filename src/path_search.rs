@@ -66,8 +66,24 @@ pub fn get_game_path(path: &Path) -> PathBuf {
     }
 }
 
-pub fn env_electron_path() -> String {
-    std::env::var("ELECTRON_PATH").unwrap_or_else(|_| "electron".to_string())
+/// Returns the path to the Electron executable
+///
+/// Load priority:
+/// - `ELECTRON_PATH` environment variable
+/// - <compat_tool_path>/electron/electron, bundled with Boson
+/// - `electron` from `$PATH`
+pub fn env_electron_path(compat_tool_path: &Path) -> String {
+    if let Ok(path) = std::env::var("ELECTRON_PATH") {
+        return path;
+    }
+
+    let bundled = compat_tool_path.join("electron/electron");
+    if bundled.is_file() {
+        tracing::debug!("Using bundled Electron at {:?}", bundled);
+        return bundled.display().to_string();
+    }
+
+    "electron".to_string()
 }
 
 // This function scans for a package.json file in the game directory
@@ -131,6 +147,14 @@ fn _compat_data_path() -> Option<String> {
         .map(|p| p.to_str().unwrap().to_string())
 }
 
+/// Check if the path is an ASAR file, or an unpacked Electron app
+///
+/// Some games ship an `app.asar.unpacked` folder that only contains native modules,
+/// so make sure there's actually an app in there
+fn is_electron_app(path: &Path) -> bool {
+    path.is_file() || path.join("package.json").is_file()
+}
+
 /// Get ASAR path
 ///
 /// Accepts a game root directory, usually from `get_game_path()`
@@ -183,7 +207,7 @@ pub fn get_asar_path(game_exec_path: &Path) -> Option<PathBuf> {
     for path in ASAR_PATHS.iter() {
         let asar_path = game_path.join(path);
         tracing::trace!("Checking path: {:?}", asar_path);
-        if asar_path.exists() {
+        if is_electron_app(&asar_path) {
             if asar_path.is_dir() {
                 tracing::info!("Found unpacked ASAR at {:?}", asar_path);
             } else {

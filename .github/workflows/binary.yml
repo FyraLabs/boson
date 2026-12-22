@@ -10,7 +10,7 @@ jobs:
         steps:
             - uses: actions/checkout@v2
             - name: Install dependencies
-              run: dnf install -y gcc gcc-c++ make pkg-config musl-devel musl-libc-static musl-clang git
+              run: dnf install -y gcc gcc-c++ make pkg-config musl-devel musl-libc-static musl-clang git curl unzip
             - uses: actions-rs/toolchain@v1
               with:
                 toolchain: stable

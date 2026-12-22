@@ -9,6 +9,7 @@ Inspired by [NativeCookie](https://github.com/Kesefon/NativeCookie/).
 
 This tool adds better compatibility for some LOVE and Electron-based games on Linux, including but not limited to:
 
+- [Antimatter Dimensions](https://store.steampowered.com/app/1399720/Antimatter_Dimensions)
 - [Cookie Clicker](https://store.steampowered.com/app/1454400/Cookie_Clicker)
 - [We Become What We Behold](https://store.steampowered.com/app/1103210/We_Become_What_We_Behold_FanMade_Port)
 - [natsuno-kanata](https://store.steampowered.com/app/1684660/natsunokanata__beyond_the_summer)
@@ -18,7 +19,7 @@ This tool adds better compatibility for some LOVE and Electron-based games on Li
 
 - [x] Database of tweaks for each supported game
     - [ ] Automatically set up Steamworks API for games that use it (see note above)
-- [ ] Download and install Electron builds from the Electron website (currently you need to bring your own Electron binary)
+- [x] Bundle an Electron build, so that you don't need to bring your own Electron binary
 - [x] TOML configuration file(s) for custom tweaks
 - [ ] GUI for managing Boson (and displaying error messages)
 
@@ -44,9 +45,8 @@ build rather than running Electron inside Steam Proton.
 
 ## Usage
 
-1. Install Electron from your package manager, or download the binaries from the [Electron website](https://www.electronjs.org/) (see note below), make sure the `electron` binary is in your `$PATH`.
-2. Download the latest release tarball
-3. Extract to `~/.steam/root/compatibilitytools.d/`. You should have a directory structure like this:
+1. Download the latest release tarball
+2. Extract to `~/.steam/root/compatibilitytools.d/`. You should have a directory structure like this:
 
     ```sh
     ~/.steam/root/compatibilitytools.d/boson/
@@ -55,14 +55,15 @@ build rather than running Electron inside Steam Proton.
     └── compatibiltytool.vdf
     ```
 
-4. Restart or start Steam if you haven't already
-5. Right-click on the game you want to run with Boson, and select `Properties > Force the use of a specific Steam Play compatibility tool > Boson`
-6. Run the game, And that's it! The game should now be running using Boson.
+3. Restart or start Steam if you haven't already
+4. Right-click on the game you want to run with Boson, and select `Properties > Force the use of a specific Steam Play compatibility tool > Boson`
+5. Run the game, And that's it! The game should now be running using Boson.
 
 ## Boson package contents
 
 while Boson can be built entirely from source and used without any additional dependencies, the release tarballs contain some additional runtime libraries to improve compatibility with certain games, including:
 
+- Electron, along with a Greenworks build matching its version
 - Steamworks API libraries for better compatibility with games that use Steamworks SDK
 - luasteam, a Lua binding for Steamworks SDK, for better compatibility with Love2D-based games that use Steamworks SDK
 - Greenworks, a Node.js binding for Steamworks SDK, for better compatibility with Electron-based games that use Steamworks SDK
@@ -82,7 +83,7 @@ The resulting Steam compatibility tool will be outputted to `build/`. You can ju
 
 ## Notes
 
-- If you're using an electron binary that isn't in your $PATH and called `electron`, you can set the `ELECTRON_PATH` environment variable in your Steam launch options to point to the electron binary you want to use, e.g:
+- Boson uses its bundled Electron build, or `electron` from your `$PATH` if there is none. To use another one, you can set the `ELECTRON_PATH` environment variable in your Steam launch options to point to the electron binary you want to use, e.g:
 
     ```sh
     ELECTRON_PATH=/path/to/electron %command%
@@ -93,6 +94,12 @@ The resulting Steam compatibility tool will be outputted to `build/`. You can ju
     ```sh
     BOSON_LOAD_PATH=/path/to/asar %command%
     ```
+
+### Running Antimatter Dimensions with Boson
+
+No additional setup is needed, Steam achievements work, and the game logs in to its own cloud saving and shop with your Steam account automatically.
+
+The Steam overlay does not work, as it can't attach to the window of newer Electron versions.
 
 ### Running Cookie Clicker (and other Greenworks games) with Boson
 

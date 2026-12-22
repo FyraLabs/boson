@@ -1,0 +1,5 @@
+# Antimatter Dimensions - Use Electron runtime
+[override.1399720]
+compat_type = "Electron"
+# The Steam overlay can't attach to the window of newer Electron versions
+disable_steam_overlay = true

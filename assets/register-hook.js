@@ -6,6 +6,7 @@ console.debug("Attempting to override NAPI module path");
 
 // const { pathToFileURL } = require("node:url");
 const overrideRequire = require("override-require");
+const greenworksIpc = require(__dirname + "/greenworks-ipc");
 
 // https://github.com/ElectronForConstruct/greenworks-prebuilds/releases/download/v0.8.0/greenworks-electron-v125-linux-x64.node
 
@@ -14,12 +15,7 @@ const overrideRequire = require("override-require");
 // First hook pass: Replace the NAPI module path, so that it points to the correct NAPI module for the current Electron ABI
 
 function getElectronAbi() {
-    const absoluteElectronPath = process.execPath;
-    // try to run electron -a and get output
-    const { execSync } = require("node:child_process");
-    const electronAbi = execSync(`${absoluteElectronPath} -a`)
-        .toString()
-        .trim();
+    const electronAbi = process.versions.modules;
     console.debug("Electron ABI:", electronAbi);
     return electronAbi;
 }
@@ -188,3 +184,11 @@ const resolveRequest = (request) => {
 };
 
 overrideRequire(isOverride, resolveRequest);
+
+// === END SECOND PASS ===
+
+// Third hook pass: The overrides above only apply to the main process, so expose Greenworks to the renderers over IPC
+
+if (greenworks) {
+    greenworksIpc.install(greenworks);
+}
