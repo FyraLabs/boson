@@ -23,6 +23,7 @@ pack-release: prep build
 	cp -av $(CRATE_DIR)/assets/. $(DESTDIR)
 	pushd $(DESTDIR) && npm install && popd
 	DEST_DIR=$(DESTDIR) scripts/build_steamworksjs.sh
+	DEST_DIR=$(DESTDIR) scripts/fetch_electron.sh
 
 pack-dev: prep build-dev
 	ln -fv $(TARGET_DIR)/debug/$(CRATE_NAME) $(DESTDIR)/$(CRATE_NAME)

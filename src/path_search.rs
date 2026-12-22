@@ -66,8 +66,24 @@ pub fn get_game_path(path: &Path) -> PathBuf {
     }
 }
 
-pub fn env_electron_path() -> String {
-    std::env::var("ELECTRON_PATH").unwrap_or_else(|_| "electron".to_string())
+/// Returns the path to the Electron executable
+///
+/// Load priority:
+/// - `ELECTRON_PATH` environment variable
+/// - <compat_tool_path>/electron/electron, bundled with Boson
+/// - `electron` from `$PATH`
+pub fn env_electron_path(compat_tool_path: &Path) -> String {
+    if let Ok(path) = std::env::var("ELECTRON_PATH") {
+        return path;
+    }
+
+    let bundled = compat_tool_path.join("electron/electron");
+    if bundled.is_file() {
+        tracing::debug!("Using bundled Electron at {:?}", bundled);
+        return bundled.display().to_string();
+    }
+
+    "electron".to_string()
 }
 
 // This function scans for a package.json file in the game directory

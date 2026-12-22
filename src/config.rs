@@ -152,7 +152,7 @@ impl CompatType {
             CompatType::ForceNative => Ok((None, vec![])),
             CompatType::Electron => {
                 let exec_dir = exec_path.parent().unwrap();
-                let electron = path_search::env_electron_path();
+                let electron = path_search::env_electron_path(exec_dir);
                 let mut args = vec!["--no-sandbox"];
                 // todo: Probably better way to hook into Electron apps?
                 let hook_path = exec_dir.join("register-hook.js");
