@@ -9,6 +9,7 @@ Inspired by [NativeCookie](https://github.com/Kesefon/NativeCookie/).
 
 This tool adds better compatibility for some LOVE and Electron-based games on Linux, including but not limited to:
 
+- [Antimatter Dimensions](https://store.steampowered.com/app/1399720/Antimatter_Dimensions)
 - [Cookie Clicker](https://store.steampowered.com/app/1454400/Cookie_Clicker)
 - [We Become What We Behold](https://store.steampowered.com/app/1103210/We_Become_What_We_Behold_FanMade_Port)
 - [natsuno-kanata](https://store.steampowered.com/app/1684660/natsunokanata__beyond_the_summer)
@@ -93,6 +94,12 @@ The resulting Steam compatibility tool will be outputted to `build/`. You can ju
     ```sh
     BOSON_LOAD_PATH=/path/to/asar %command%
     ```
+
+### Running Antimatter Dimensions with Boson
+
+No additional setup is needed, Steam achievements work, and the game logs in to its own cloud saving and shop with your Steam account automatically.
+
+The Steam overlay does not work, as it can't attach to the window of newer Electron versions.
 
 ### Running Cookie Clicker (and other Greenworks games) with Boson
 
